@@ -66,7 +66,7 @@ export function getMarketType(symbol: string): MarketType {
 }
 
 // Updated supported exchanges based on exchanges.md
-export const SUPPORTED_EXCHANGES = ['binance', 'okx', 'bitget', 'bybit', 'gate', 'hyperliquid'] as const;
+export const SUPPORTED_EXCHANGES = ['binance', 'okx', 'bitget', 'bybit', 'gate', 'hyperliquid', 'reya'] as const;
 export type SupportedExchange = (typeof SUPPORTED_EXCHANGES)[number];
 
 // Exchanges that support both spot and perp
@@ -74,7 +74,7 @@ export const SPOT_AND_PERP_EXCHANGES = ['binance', 'bitget', 'bybit', 'gate', 'o
 export type SpotAndPerpExchange = (typeof SPOT_AND_PERP_EXCHANGES)[number];
 
 // Exchanges that support perp only
-export const PERP_ONLY_EXCHANGES = ['hyperliquid'] as const;
+export const PERP_ONLY_EXCHANGES = ['hyperliquid', 'reya'] as const;
 export type PerpOnlyExchange = (typeof PERP_ONLY_EXCHANGES)[number];
 
 // API response structures

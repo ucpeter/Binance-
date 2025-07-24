@@ -62,6 +62,12 @@ ENV NODE_ENV=production
 ENV PORT=3001
 ENV LOG_LEVEL=info
 
+# Proxy configuration for CCXT (optional)
+# Set these environment variables if you need to use a proxy
+# ENV HTTP_PROXY=http://127.0.0.1:7890
+# ENV HTTPS_PROXY=http://127.0.0.1:7890
+# ENV NO_PROXY=localhost,127.0.0.1
+
 # Create non-root user directories
 RUN chown -R nodejs:nodejs /app
 
@@ -97,4 +103,4 @@ HEALTHCHECK --interval=30s \
 ENTRYPOINT ["tini", "--"]
 
 # Start the application with proper signal handling
-CMD ["node", "dist/index.js"] 
+CMD ["node", "dist/index.js"]

@@ -211,6 +211,9 @@ deployment/
 *.tar.gz
 *.zip
 
+# Trae AI IDE files
+.trae/
+
 # Backend specific
 backend/build/
 backend/dist/
@@ -227,4 +230,4 @@ backend/*.map
 frontend/.next/
 frontend/out/
 frontend/build/
-frontend/dist/ 
+frontend/dist/

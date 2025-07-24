@@ -16,7 +16,7 @@ export default function Home() {
   const [filters, setFilters] = useState<FilterOptions>({
     minVolume: 0,
     minSpread: 0,
-    selectedExchanges: [], // Start with all exchanges
+    selectedExchanges: ['Binance', 'OKX', 'Bitget', 'Bybit', 'Reya'], // Start with all exchanges
     searchTerm: ''
   });
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);

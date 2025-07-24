@@ -61,6 +61,11 @@ export const EXCHANGE_MARKET_SUPPORT: { [key: string]: ExchangeCapabilities } = 
     supportsPerp: true,
     marketTypes: ['perp'],
   },
+  reya: {
+    supportsSpot: false,
+    supportsPerp: true,
+    marketTypes: ['perp'],
+  },
 };
 
 import { env } from './environment';
@@ -134,6 +139,17 @@ export const EXCHANGE_CONFIGS: { [key: string]: ExchangeConfig } = {
     // walletAddress: process.env.HYPERLIQUID_WALLET_ADDRESS,
     // privateKey: process.env.HYPERLIQUID_PRIVATE_KEY
   },
+
+  reya: {
+    enableRateLimit: true,
+    timeout: 30000,
+    rateLimit: 60, // Conservative rate limiting for REST API
+    options: {
+      defaultType: 'swap',
+      baseURL: 'https://api.reya.xyz',
+    },
+    capabilities: EXCHANGE_MARKET_SUPPORT.reya,
+  },
 };
 
 // Exchange-specific performance settings
@@ -146,6 +162,7 @@ export const EXCHANGE_PERFORMANCE = {
     bybit: 40, // Bybit is quite fast
     gate: 25, // Gate.io moderate performance
     hyperliquid: 10, // Conservative for DEX
+    reya: 15, // Conservative for REST API
   },
 
   // Optimal delays per exchange (in milliseconds)
@@ -156,20 +173,22 @@ export const EXCHANGE_PERFORMANCE = {
     bybit: 150, // Fast
     gate: 300, // Moderate
     hyperliquid: 200, // Moderate for DEX
+    reya: 1000, // Conservative for REST API (1 second)
   },
 };
 
 // Exchange-specific features and capabilities
 export const EXCHANGE_FEATURES = {
-  supportsBulkFundingRates: ['binance', 'okx', 'bitget', 'gate'],
+  supportsBulkFundingRates: ['binance', 'okx', 'bitget', 'gate', 'reya'],
   supportsWebSocket: ['binance', 'okx', 'bitget', 'bybit', 'gate', 'hyperliquid'],
   requiresPassphrase: ['okx'],
   requiresWallet: ['hyperliquid'],
-  isDecentralized: ['hyperliquid'],
+  isDecentralized: ['hyperliquid', 'reya'],
+  usesCustomAPI: ['reya'], // Uses custom REST API instead of CCXT
 
   // Market type support
   supportsSpotAndPerp: ['binance', 'bitget', 'bybit', 'gate', 'okx'],
-  supportsPerpOnly: ['hyperliquid'],
+  supportsPerpOnly: ['hyperliquid', 'reya'],
 };
 
 // Helper function to get exchange config with environment variable overrides

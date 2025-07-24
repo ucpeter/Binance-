@@ -11,6 +11,7 @@ import {
   exchangeSupportsMarketType,
   type MarketType,
 } from '../config/exchanges';
+import { ReyaExchangeService } from './ReyaExchangeService';
 
 
 
@@ -35,7 +36,7 @@ interface CacheEntry {
 }
 
 export class ExchangeService {
-  private exchanges: { [key: string]: ccxt.Exchange } = {};
+  private exchanges: { [key: string]: ccxt.Exchange | ReyaExchangeService } = {};
   private filterCriteria: FilterCriteria;
   private cache: Map<string, CacheEntry> = new Map();
 
@@ -49,6 +50,14 @@ export class ExchangeService {
 
     Object.entries(EXCHANGE_CONFIGS).forEach(([name, config]) => {
       try {
+        // Special handling for Reya (custom API)
+        if (name === 'reya') {
+          const baseURL = config.options.baseURL as string || 'https://api.reya.xyz';
+          this.exchanges[name] = new ReyaExchangeService(baseURL, config.timeout);
+          console.log(`✅ Initialized custom exchange: ${name}`);
+          return;
+        }
+
         // Special handling for Hyperliquid
         if (name === 'hyperliquid') {
           if (!config.walletAddress || !config.privateKey) {
@@ -184,13 +193,17 @@ export class ExchangeService {
         return cached.data;
       }
 
-      // Load markets first (cached by CCXT)
-      await exchange.loadMarkets();
+      // Load markets first (cached by CCXT) - skip for custom exchanges
+      if (!(exchange instanceof ReyaExchangeService)) {
+        await exchange.loadMarkets();
+      }
 
       // Get all tickers for perpetual contracts
       const fetchStart = Date.now();
 
-      const allTickers = await exchange.fetchTickers();
+      const allTickers = exchange instanceof ReyaExchangeService 
+        ? await exchange.fetchTickers()
+        : await exchange.fetchTickers();
 
       const fetchElapsed = Date.now() - fetchStart;
       console.log(`🔍 ${exchangeName} fetchTickers API call took ${fetchElapsed}ms`);
@@ -246,7 +259,40 @@ export class ExchangeService {
       const fundingRates: FundingRateData = {};
       const symbolsArray = Array.isArray(symbols) ? symbols : Object.keys(symbols);
 
-      // Try bulk fetch first (much faster if supported)
+      // Handle Reya custom exchange
+      if (exchange instanceof ReyaExchangeService) {
+        try {
+          console.log(`🚀 Using Reya custom funding rates API for ${exchangeName}`);
+          const allRates = await exchange.fetchFundingRates();
+
+          // Filter to only requested symbols
+          symbolsArray.forEach((symbol) => {
+            if (allRates[symbol]) {
+              const rate = allRates[symbol] as any;
+              if (
+                this.filterCriteria.minFundingRateAbs === -1 ||
+                (rate.fundingRate && Math.abs(rate.fundingRate) >= this.filterCriteria.minFundingRateAbs)
+              ) {
+                fundingRates[symbol] = rate;
+              }
+            }
+          });
+
+          const elapsed = Date.now() - startTime;
+          console.log(
+            `✅ ${exchangeName}: fetched ${Object.keys(fundingRates).length} funding rates in ${elapsed}ms (Reya)`,
+          );
+
+          // Cache the result
+          this.cache.set(cacheKey, { data: fundingRates, timestamp: Date.now() });
+          return fundingRates;
+        } catch (error) {
+          console.log(`⚠️ Reya fetch failed for ${exchangeName}`);
+          throw error;
+        }
+      }
+
+      // Try bulk fetch first (much faster if supported) for CCXT exchanges
       if (exchange.has && exchange.has['fetchFundingRates']) {
         try {
           console.log(`🚀 Using bulk funding rates API for ${exchangeName}`);
@@ -428,8 +474,12 @@ export class ExchangeService {
       async (name): Promise<[string, boolean]> => {
         try {
           const exchange = this.exchanges[name];
-          // Simple ping test
-          await exchange.loadMarkets();
+          // Simple ping test - use appropriate method for each exchange type
+          if (exchange instanceof ReyaExchangeService) {
+            await exchange.healthCheck();
+          } else {
+            await exchange.loadMarkets();
+          }
           return [name, true];
         } catch (error) {
           console.error(`Health check failed for ${name}:`, error);

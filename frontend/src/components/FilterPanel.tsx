@@ -13,7 +13,7 @@ interface FilterPanelProps {
   language: Language;
 }
 
-const exchanges = ['Binance', 'OKX', 'Bitget', 'Bybit'];
+const exchanges = ['Binance', 'OKX', 'Bitget', 'Bybit', 'Reya'];
 
 export default function FilterPanel({ filters, onFiltersChange, language }: FilterPanelProps) {
   const [searchTerm, setSearchTerm] = useState(filters.searchTerm);
@@ -208,4 +208,4 @@ export default function FilterPanel({ filters, onFiltersChange, language }: Filt
       </div>
     </div>
   );
-} 
+}

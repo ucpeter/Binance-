@@ -21,6 +21,10 @@ services:
       - HEALTH_CHECK_INTERVAL=30000
       - DEV_ENABLE_DEBUG_LOGS=false
       - DEV_ENABLE_CACHE_LOGS=false
+      # Proxy configuration for CCXT (uncomment if needed)
+      - HTTP_PROXY=http://127.0.0.1:7890
+      - HTTPS_PROXY=http://127.0.0.1:7890
+      # - NO_PROXY=localhost,127.0.0.1
     env_file:
       - ./backend/.env
     volumes:
@@ -66,4 +70,4 @@ volumes:
 
 networks:
   arbradar-network:
-    driver: bridge 
+    driver: bridge

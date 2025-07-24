@@ -132,6 +132,7 @@ build/
 .idea
 *.swp
 *.swo
+.trae/
 
 # OS
 .DS_Store
